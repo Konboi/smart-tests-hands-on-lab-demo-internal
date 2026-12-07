@@ -5,22 +5,31 @@ on:
   workflow_dispatch:
 
 env:
-  SMART_TESTS_ORGANIZATION: "launchable-demo"
-  SMART_TESTS_WORKSPACE: "hands-on-lab"
+  SMART_TESTS_TOKEN: ${{ secrets.SMART_TESTS_TOKEN }}
+  SMART_TESTS_BASE_URL: https://ed7d-34-224-186-68.ngrok-free.app
 
 jobs:
   PreMergeTest:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Install Smart Tests CLI
+        run: pip install smart-tests-cli      
       - uses: actions/setup-java@v4
         with:
           java-version: 21
-          distribution: "adopt"
+          distribution: "adopt"          
       - name: Compile
         run: mvn compile
+      - name: Select subset of tests with Smart Tests
+        run: |
+          smart-tests subset --from-github-actions mvn \
+          --target 85% ./src/test/java > subset.txt        
       - name: Test
-        run: mvn test
+        run: mvn test -Dsurefire.includesFile=subset.txt   
       - name: Store Test Results for Smart Tests
         if: always()
         uses: cloudbees-oss/smart-tests-results-upload-action@v1        
