@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
 env:
-  SMART_TESTS_TOKEN: ${{ secrets.SMART_TESTS_TOKEN }}
+  SMART_TESTS_TOKEN: ${{ secrets.SMART_TESTS_TOKEN_1796709466 }}
   SMART_TESTS_BASE_URL: https://ed7d-34-224-186-68.ngrok-free.app
 
 jobs:
